@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FootApp - Soccer Live Scores</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta name="theme-color" content="#0a1438">
 <style>
   :root { --fon:#0a1438; --oq:#13225a; --matn:#f4f6ff; --kul:#a9b4dc; --chiziq:#2a3b7d; --kok:#f5c451; --qizil:#ff4d5e; }
   body { margin:0; background:var(--fon); color:var(--matn); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
@@ -66,6 +69,7 @@
   #fonLogo.bor { opacity:.85; }
   #fonLogo::before { background:radial-gradient(#fff 0 45%,#fff6 58%,transparent 72%); }
   section { background:color-mix(in srgb, var(--oq) 62%, transparent); }
+  .surat { width:44px; height:44px; flex:none; border-radius:50%; background:var(--chiziq) center top/cover; }
 </style>
 </head>
 <body>
@@ -126,8 +130,9 @@ async function tarkib(id) {
     const data = await ol(`/api/jamoa/${id}/`);
     oyna.replaceChildren(el("h2", "", data.nomi), yop, sevimliTugma(id),
       ...data.futbolchilar.map(f => el("div", "qator",
+        surat(f.name),
         el("span", "keng", f.name),
-        el("span", "kul", f.position || ""),
+        el("span", "kul", POZITSIYA[f.position] || f.position || ""),
         el("span", "kul", f.nationality || ""))));
   } catch (x) {
     oyna.replaceChildren(el("h2", "", x.message), yop);
@@ -137,6 +142,20 @@ async function tarkib(id) {
 let jonliRejim = false;
 let sevimlilar = [];
 try { sevimlilar = JSON.parse(localStorage.getItem("sevimli")) || []; } catch {}
+
+const LIGA_NOMI = { "UEFA Champions League":"Chempionlar ligasi", "Premier League":"Angliya Premer-ligasi", "Primera Division":"Ispaniya La Ligasi", "Serie A":"Italiya A Seriyasi", "Bundesliga":"Germaniya Bundesligasi", "Ligue 1":"Fransiya 1-ligasi", "Championship":"Angliya Chempionshipi", "Primeira Liga":"Portugaliya ligasi", "Eredivisie":"Niderlandiya ligasi", "Campeonato Brasileiro Série A":"Braziliya ligasi" };
+const POZITSIYA = { "Goalkeeper":"Darvozabon", "Defence":"Himoyachi", "Centre-Back":"Markaziy himoyachi", "Left-Back":"Chap himoyachi", "Right-Back":"O'ng himoyachi", "Midfield":"Yarim himoyachi", "Defensive Midfield":"Tayanch yarim himoyachi", "Central Midfield":"Markaziy yarim himoyachi", "Attacking Midfield":"Hujumkor yarim himoyachi", "Left Midfield":"Chap qanot yarim himoyachisi", "Right Midfield":"O'ng qanot yarim himoyachisi", "Offence":"Hujumchi", "Centre-Forward":"Markaziy hujumchi", "Left Winger":"Chap qanot hujumchisi", "Right Winger":"O'ng qanot hujumchisi" };
+
+function surat(ism) {
+  const joy = el("span", "surat");
+  fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(ism.replaceAll(" ", "_")))
+    .then(j => j.json())
+    .then(d => {
+      if (d.thumbnail && /football|soccer/i.test(d.description || "")) joy.style.backgroundImage = `url("${d.thumbnail.source}")`;
+    })
+    .catch(() => {});
+  return joy;
+}
 
 function sevimliTugma(id) {
   const t = el("button", "");
@@ -177,7 +196,7 @@ async function oyinlar(jim = false) {
       (guruh[sevimli ? "⭐ Sevimlilar" : o.liga] ||= []).push(o);
     }
     const tartib = Object.entries(guruh).sort((a, b) => b[0].startsWith("⭐") - a[0].startsWith("⭐"));
-    royxat.replaceChildren(...tartib.map(([nom, q]) => el("section", "", el("h2", "", nom), ...q.map(qator))));
+    royxat.replaceChildren(...tartib.map(([nom, q]) => el("section", "", el("h2", "", LIGA_NOMI[nom] || nom), ...q.map(qator))));
     if (!list.length) royxat.replaceChildren(el("section", "", el("h2", "", rejim ? "Hozir jonli o'yin yo'q" : "Bu kuni o'yin topilmadi")));
   } catch (x) {
     if (!jim) royxat.replaceChildren("Xatolik: " + x.message);
