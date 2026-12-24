@@ -3,36 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Futbol natijalari</title>
+<title>FootApp - Soccer Live Scores</title>
 <style>
-  body { margin:0; background:#000; color:#fff; font-family:Segoe UI, Arial, sans-serif; }
-  main { max-width:760px; margin:auto; padding:12px; }
-  nav { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:14px; }
-  button, input { background:#222; color:#fff; border:0; border-radius:8px; padding:8px 14px; font:inherit; color-scheme:dark; cursor:pointer; }
-  button.tanlangan { background:#17864b; }
-  section, dialog { background:#1d1d1d; border-radius:16px; margin-bottom:14px; overflow:hidden; }
-  section:empty { display:none; }
-  h2 { margin:0; padding:12px 16px; font-size:16px; background:#262626; }
-  .qator { display:flex; gap:10px; align-items:center; padding:12px; border-top:1px solid #2c2c2c; font-size:14px; }
-  .kul { color:#999; min-width:36px; }
+  :root { --fon:#f2f2f7; --oq:#fff; --matn:#1c1c1e; --kul:#8e8e93; --chiziq:#e5e5ea; --kok:#007aff; --qizil:#ff3b30; }
+  body { margin:0; background:var(--fon); color:var(--matn); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+  main { max-width:640px; margin:auto; padding:16px; }
+  h1 { font-size:34px; font-weight:800; letter-spacing:-.8px; margin:14px 4px 16px; }
+  h1 span { color:var(--kok); }
+  nav { display:flex; gap:4px; margin-bottom:14px; overflow-x:auto; scrollbar-width:none; background:#e4e4ea; padding:3px; border-radius:12px; }
+  nav button, nav input { flex:1 0 auto; }
+  button, input { font:inherit; font-size:14px; color:var(--matn); background:transparent; border:0; border-radius:9px; padding:8px 12px; cursor:pointer; color-scheme:light; }
+  button.tanlangan { background:var(--oq); font-weight:600; box-shadow:0 2px 8px #0000001f; }
+  button:active { opacity:.5; }
+  #oldin, #keyin { flex:0 0 46px; color:var(--kok); font-size:22px; padding:2px; }
+  input { text-align:center; font-weight:600; }
+  section, #kunOyini { background:var(--oq); border-radius:18px; margin-bottom:16px; overflow:hidden; box-shadow:0 1px 3px #0000000d; }
+  section:empty, #kunOyini:empty { display:none; }
+  h2 { margin:0; padding:14px 16px 10px; font-size:13px; font-weight:600; color:var(--kul); text-transform:uppercase; }
+  .qator { display:flex; gap:10px; align-items:center; padding:13px 14px; border-top:.5px solid var(--chiziq); font-size:15px; }
+  .qator:active { background:var(--fon); }
+  .kul { color:var(--kul); min-width:30px; font-size:13px; }
   .keng { flex:1; min-width:0; }
   .ong { justify-content:flex-end; text-align:right; }
-  .jamoa { display:flex; gap:8px; align-items:center; cursor:pointer; }
-  .jamoa:hover { text-decoration:underline; }
-  img { width:22px; height:22px; object-fit:contain; }
-  b { min-width:52px; text-align:center; }
-  .jonli { color:#2ecc71; }
-  dialog { color:#fff; border:0; padding:0; width:min(520px, 92vw); max-height:80vh; overflow:auto; }
-  @media (max-width:500px) { .qator { font-size:12px; gap:6px; padding:10px 6px; } img { width:18px; height:18px; } }
+  .jamoa { display:flex; gap:9px; align-items:center; cursor:pointer; }
+  img { width:26px; height:26px; object-fit:contain; }
+  b { min-width:56px; text-align:center; font-variant-numeric:tabular-nums; background:var(--fon); padding:5px 4px; border-radius:8px; }
+  .jonli { background:var(--qizil); color:#fff; }
+  #kunOyini { text-align:center; padding:18px 8px 16px; font-size:13px; font-weight:600; color:var(--kul); }
+  #kunOyini .qator { border:0; color:var(--matn); }
+  #kunOyini .jamoa { flex-direction:column; justify-content:center; text-align:center; }
+  #kunOyini img { width:72px; height:72px; }
+  #kunOyini b { font-size:28px; background:none; }
+  #kunOyini b.jonli { color:var(--qizil); }
+  .taymer { color:var(--kok); font-variant-numeric:tabular-nums; }
+  dialog { color:inherit; background:var(--oq); border:0; border-radius:20px; padding:0; width:min(520px,92vw); max-height:80vh; overflow:auto; }
+  dialog button { margin:8px 8px; color:var(--kok); font-weight:600; }
+  dialog::backdrop { background:#0006; }
+  @media (max-width:500px) { main { padding:12px; } .qator { font-size:13px; gap:7px; padding:12px 10px; } img { width:22px; height:22px; } #kunOyini img { width:56px; height:56px; } b { min-width:46px; } }
+  h1 small { display:block; font-size:14px; font-weight:600; letter-spacing:0; color:var(--kul); }
 </style>
 </head>
 <body>
 <main>
+  <h1>Foot<span>App</span><small>Soccer Live Scores</small></h1>
   <nav>
+    <button id="hammasi" class="tanlangan">Barcha o'yinlar</button>
+    <button id="jonliTugma">🔴 Jonli</button>
+  </nav>
+  <nav id="sanaQator">
     <button id="oldin">‹</button>
     <input type="date" id="sana">
     <button id="keyin">›</button>
   </nav>
+  <div id="kunOyini"></div>
   <div id="royxat"></div>
   <nav id="ligalar"></nav>
   <section id="jadval"></section>
@@ -75,7 +98,7 @@ async function tarkib(id) {
   oyna.showModal();
   try {
     const data = await ol(`/api/jamoa/${id}/`);
-    oyna.replaceChildren(el("h2", "", data.nomi), yop,
+    oyna.replaceChildren(el("h2", "", data.nomi), yop, sevimliTugma(id),
       ...data.futbolchilar.map(f => el("div", "qator",
         el("span", "keng", f.name),
         el("span", "kul", f.position || ""),
@@ -85,30 +108,85 @@ async function tarkib(id) {
   }
 }
 
+let jonliRejim = false;
+let sevimlilar = [];
+try { sevimlilar = JSON.parse(localStorage.getItem("sevimli")) || []; } catch {}
+
+function sevimliTugma(id) {
+  const t = el("button", "");
+  const chiz = () => t.textContent = sevimlilar.includes(id) ? "★ Sevimlidan olish" : "☆ Sevimlilarga qo'shish";
+  t.onclick = () => {
+    sevimlilar = sevimlilar.includes(id) ? sevimlilar.filter(x => x !== id) : [...sevimlilar, id];
+    try { localStorage.setItem("sevimli", JSON.stringify(sevimlilar)); } catch {}
+    chiz();
+    oyinlar(true);
+  };
+  chiz();
+  return t;
+}
+
+function qator(o) {
+  const jonli = ["IN_PLAY", "PAUSED"].includes(o.holat);
+  const vaqt = new Date(o.vaqt).toLocaleTimeString("ru-RU", { hour:"2-digit", minute:"2-digit" });
+  const hisob = o.uy_gol === null ? (jonli ? "LIVE" : vaqt) : `${o.uy_gol} - ${o.mehmon_gol}`;
+  return el("div", "qator oyin",
+    jamoa(o.uy, o.uy_id, o.uy_logo, "ong"),
+    el("b", jonli ? "jonli" : "", hisob),
+    jamoa(o.mehmon, o.mehmon_id, o.mehmon_logo));
+}
+
 async function oyinlar(jim = false) {
-  const kun = $("sana").value;
+  const rejim = jonliRejim;
+  const kun = rejim ? new Date().toISOString().slice(0, 10) : $("sana").value;
   const royxat = $("royxat");
   if (!jim) royxat.replaceChildren("Yuklanmoqda...");
   try {
     const data = await ol("/api/oyinlar/?sana=" + kun);
-    if (kun !== $("sana").value) return;
-    const ligalar = {};
-    for (const o of data.oyinlar) (ligalar[o.liga] ||= []).push(o);
-    royxat.replaceChildren(...Object.entries(ligalar).map(([liga, list]) =>
-      el("section", "", el("h2", "", liga), ...list.map(o => {
-        const jonli = ["IN_PLAY", "PAUSED"].includes(o.holat);
-        const vaqt = new Date(o.vaqt).toLocaleTimeString("ru-RU", { hour:"2-digit", minute:"2-digit" });
-        const hisob = o.uy_gol === null ? vaqt : `${o.uy_gol} - ${o.mehmon_gol}`;
-        return el("div", "qator",
-          jamoa(o.uy, o.uy_id, o.uy_logo, "ong"),
-          el("b", jonli ? "jonli" : "", hisob),
-          jamoa(o.mehmon, o.mehmon_id, o.mehmon_logo));
-      }))));
-    if (!data.oyinlar.length) royxat.replaceChildren("Bu kuni o'yin topilmadi");
+    if (rejim !== jonliRejim || (!rejim && kun !== $("sana").value)) return;
+    const list = data.oyinlar.filter(o => !rejim || ["IN_PLAY", "PAUSED"].includes(o.holat));
+    kunOyini(list);
+    const guruh = {};
+    for (const o of list) {
+      const sevimli = sevimlilar.includes(o.uy_id) || sevimlilar.includes(o.mehmon_id);
+      (guruh[sevimli ? "⭐ Sevimlilar" : o.liga] ||= []).push(o);
+    }
+    const tartib = Object.entries(guruh).sort((a, b) => b[0].startsWith("⭐") - a[0].startsWith("⭐"));
+    royxat.replaceChildren(...tartib.map(([nom, q]) => el("section", "", el("h2", "", nom), ...q.map(qator))));
+    if (!list.length) royxat.replaceChildren(el("section", "", el("h2", "", rejim ? "Hozir jonli o'yin yo'q" : "Bu kuni o'yin topilmadi")));
   } catch (x) {
     if (!jim) royxat.replaceChildren("Xatolik: " + x.message);
   }
 }
+
+let tanlanganOyin = null;
+function kunOyini(list) {
+  const kutilgan = list.filter(o => !["FINISHED", "POSTPONED", "CANCELLED"].includes(o.holat));
+  tanlanganOyin = kutilgan.find(o => sevimlilar.includes(o.uy_id) || sevimlilar.includes(o.mehmon_id)) || kutilgan[0] || null;
+  if (!tanlanganOyin) return $("kunOyini").replaceChildren();
+  const q = qator(tanlanganOyin);
+  q.firstChild.classList.remove("ong");
+  $("kunOyini").replaceChildren(el("div", "", "Kun o'yini"), q, el("div", "taymer"));
+  taymer();
+}
+
+function taymer() {
+  const joy = document.querySelector(".taymer");
+  if (!joy || !tanlanganOyin) return;
+  const son = Math.floor((new Date(tanlanganOyin.vaqt) - Date.now()) / 1000);
+  const soat = Math.floor(son / 3600), daq = Math.floor(son / 60) % 60;
+  joy.textContent = son > 0 ? `⏱ ${soat} soat ${daq} daqiqa ${son % 60} soniya qoldi` : "O'yin vaqti boshlandi";
+}
+setInterval(taymer, 1000);
+
+function rejimTanla(jonli) {
+  jonliRejim = jonli;
+  $("sanaQator").style.display = jonli ? "none" : "";
+  $("jonliTugma").classList.toggle("tanlangan", jonli);
+  $("hammasi").classList.toggle("tanlangan", !jonli);
+  oyinlar();
+}
+$("hammasi").onclick = () => rejimTanla(false);
+$("jonliTugma").onclick = () => rejimTanla(true);
 
 let joriy = "";
 async function liga(kod) {
