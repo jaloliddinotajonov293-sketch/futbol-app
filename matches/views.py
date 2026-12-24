@@ -67,10 +67,13 @@ def jadval(request):
             data = sorov(f"competitions/{liga}/standings")
         except requests.RequestException:
             return xato("Ma'lumot olinmadi", 502)
-        natija = data["standings"][0]["table"]
+        natija = {
+            "jadval": data["standings"][0]["table"],
+            "logo": data["competition"].get("emblem"),
+        }
         cache.set(f"jadval:{liga}", natija, 300)
 
-    return JsonResponse({"jadval": natija})
+    return JsonResponse(natija)
 
 
 def toppurarlar(request):

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FootApp - Soccer Live Scores</title>
 <style>
-  :root { --fon:#f2f2f7; --oq:#fff; --matn:#1c1c1e; --kul:#8e8e93; --chiziq:#e5e5ea; --kok:#007aff; --qizil:#ff3b30; }
+  :root { --fon:#0a1438; --oq:#13225a; --matn:#f4f6ff; --kul:#a9b4dc; --chiziq:#2a3b7d; --kok:#f5c451; --qizil:#ff4d5e; }
   body { margin:0; background:var(--fon); color:var(--matn); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
   main { max-width:640px; margin:auto; padding:16px; }
   h1 { font-size:34px; font-weight:800; letter-spacing:-.8px; margin:14px 4px 16px; }
   h1 span { color:var(--kok); }
   nav { display:flex; gap:4px; margin-bottom:14px; overflow-x:auto; scrollbar-width:none; background:#e4e4ea; padding:3px; border-radius:12px; }
   nav button, nav input { flex:1 0 auto; }
-  button, input { font:inherit; font-size:14px; color:var(--matn); background:transparent; border:0; border-radius:9px; padding:8px 12px; cursor:pointer; color-scheme:light; }
+  button, input { font:inherit; font-size:14px; color:var(--matn); background:transparent; border:0; border-radius:9px; padding:8px 12px; cursor:pointer; color-scheme:dark; }
   button.tanlangan { background:var(--oq); font-weight:600; box-shadow:0 2px 8px #0000001f; }
   button:active { opacity:.5; }
   #oldin, #keyin { flex:0 0 46px; color:var(--kok); font-size:22px; padding:2px; }
@@ -41,9 +41,23 @@
   dialog::backdrop { background:#0006; }
   @media (max-width:500px) { main { padding:12px; } .qator { font-size:13px; gap:7px; padding:12px 10px; } img { width:22px; height:22px; } #kunOyini img { width:56px; height:56px; } b { min-width:46px; } }
   h1 small { display:block; font-size:14px; font-weight:600; letter-spacing:0; color:var(--kul); }
+  body { background:linear-gradient(180deg,#1b2d73 0,var(--fon) 420px) fixed; }
+  nav { background:#0b1745; }
+  button.tanlangan { background:linear-gradient(135deg,#ffe29a,#f5b82e); color:#0a1438; }
+  section, #kunOyini { border:1px solid var(--chiziq); box-shadow:0 8px 24px #0005; }
+  #kunOyini { border-color:var(--kok); }
+  h2 { color:var(--kok); }
+  b { background:#0a1438; color:var(--kok); }
+  b.jonli { background:var(--qizil); color:#fff; }
+  #fonLogo { position:fixed; top:50%; left:50%; width:min(85vw,520px); aspect-ratio:1; transform:translate(-50%,-50%); z-index:-1; pointer-events:none; opacity:0; transition:opacity .4s; }
+  #fonLogo.bor { opacity:.45; }
+  #fonLogo::before { content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(#fff9,transparent 70%); }
+  #fonLogo img { position:absolute; inset:15%; width:70%; height:70%; }
+  section { background:color-mix(in srgb, var(--oq) 72%, transparent); }
 </style>
 </head>
 <body>
+<div id="fonLogo"><img alt=""></div>
 <main>
   <h1>Foot<span>App</span><small>Soccer Live Scores</small></h1>
   <nav>
@@ -191,12 +205,17 @@ $("jonliTugma").onclick = () => rejimTanla(true);
 let joriy = "";
 async function liga(kod) {
   joriy = kod;
+  $("fonLogo").classList.remove("bor");
   for (const t of $("ligalar").children) t.classList.toggle("tanlangan", t.value === kod);
   $("jadval").replaceChildren(el("h2", "", "Yuklanmoqda..."));
   $("purarlar").replaceChildren();
   try {
     const [j, p] = await Promise.all([ol("/api/jadval/?liga=" + kod), ol("/api/toppurarlar/?liga=" + kod)]);
     if (kod !== joriy) return;
+    if (j.logo) {
+      $("fonLogo").firstElementChild.src = j.logo;
+      $("fonLogo").classList.add("bor");
+    }
     $("jadval").replaceChildren(el("h2", "", "Jadval"), ...j.jadval.map(q => el("div", "qator",
       el("span", "kul", q.position),
       jamoa(q.team.name, q.team.id, q.team.crest),
