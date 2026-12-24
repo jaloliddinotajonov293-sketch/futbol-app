@@ -5,7 +5,7 @@ import requests
 from django.core.cache import cache
 from django.http import JsonResponse
 
-LIGALAR = ["PL", "PD", "SA", "BL1", "FL1"]
+LIGALAR = ["CL", "PL", "PD", "SA", "BL1", "FL1"]
 
 
 def sorov(yol, params=None):

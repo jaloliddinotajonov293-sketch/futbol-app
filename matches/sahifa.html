@@ -54,6 +54,18 @@
   #fonLogo::before { content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(#fff9,transparent 70%); }
   #fonLogo img { position:absolute; inset:15%; width:70%; height:70%; }
   section { background:color-mix(in srgb, var(--oq) 72%, transparent); }
+  body[data-liga="CL"] { --tepa:#1b2a9e; --fon:#03062b; --oq:#0b1150; --chiziq:#2c3a8c; --kok:#8fd3ff; --tm:#03062b; }
+  body[data-liga="PL"] { --tepa:#6b1f9a; --fon:#24043a; --oq:#3d195b; --chiziq:#64358a; --kok:#00ff85; --tm:#24043a; }
+  body[data-liga="PD"] { --tepa:#c8262c; --fon:#1c070c; --oq:#3a0f18; --chiziq:#6e2632; --kok:#ffb23e; --tm:#1c070c; }
+  body[data-liga="SA"] { --tepa:#0057b8; --fon:#02102e; --oq:#072052; --chiziq:#1b4589; --kok:#22d8ff; --tm:#02102e; }
+  body[data-liga="BL1"] { --tepa:#d20515; --fon:#140304; --oq:#2c0a0c; --chiziq:#5c1a1e; --kok:#ffffff; --tm:#d20515; }
+  body[data-liga="FL1"] { --tepa:#12448f; --fon:#050f26; --oq:#0c1f47; --chiziq:#24427c; --kok:#dae025; --tm:#050f26; }
+  body[data-liga] { background:linear-gradient(180deg,var(--tepa) 0,var(--fon) 520px) fixed; }
+  body[data-liga] nav, body[data-liga] b:not(.jonli) { background:var(--fon); }
+  body[data-liga] button.tanlangan { background:var(--kok); color:var(--tm); }
+  #fonLogo.bor { opacity:.85; }
+  #fonLogo::before { background:radial-gradient(#fff 0 45%,#fff6 58%,transparent 72%); }
+  section { background:color-mix(in srgb, var(--oq) 62%, transparent); }
 </style>
 </head>
 <body>
@@ -205,6 +217,7 @@ $("jonliTugma").onclick = () => rejimTanla(true);
 let joriy = "";
 async function liga(kod) {
   joriy = kod;
+  document.body.dataset.liga = kod;
   $("fonLogo").classList.remove("bor");
   for (const t of $("ligalar").children) t.classList.toggle("tanlangan", t.value === kod);
   $("jadval").replaceChildren(el("h2", "", "Yuklanmoqda..."));
@@ -230,7 +243,7 @@ async function liga(kod) {
   }
 }
 
-for (const [kod, nom] of [["PL","Angliya"],["PD","Ispaniya"],["SA","Italiya"],["BL1","Germaniya"],["FL1","Fransiya"]]) {
+for (const [kod, nom] of [["CL","Chempionlar ligasi"],["PL","Angliya"],["PD","Ispaniya"],["SA","Italiya"],["BL1","Germaniya"],["FL1","Fransiya"]]) {
   const t = el("button", "", nom);
   t.value = kod;
   t.onclick = () => liga(kod);
