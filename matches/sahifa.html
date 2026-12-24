@@ -70,11 +70,13 @@
   #fonLogo::before { background:radial-gradient(#fff 0 45%,#fff6 58%,transparent 72%); }
   section { background:color-mix(in srgb, var(--oq) 62%, transparent); }
   .surat { width:44px; height:44px; flex:none; border-radius:50%; background:var(--chiziq) center top/cover; }
+  #til { display:block; margin-inline-start:auto; background:var(--oq); color:var(--matn); border:1px solid var(--chiziq); border-radius:10px; padding:7px 10px; font:inherit; font-size:14px; }
 </style>
 </head>
 <body>
 <div id="fonLogo"><img alt=""></div>
 <main>
+  <select id="til" aria-label="Language"></select>
   <h1>Foot<span>App</span><small>Soccer Live Scores</small></h1>
   <nav>
     <button id="hammasi" class="tanlangan">Barcha o'yinlar</button>
@@ -103,6 +105,54 @@ function el(teg, klass, ...ichi) {
   return e;
 }
 
+// kalitlar: all|live|fav|mod|load|noLive|noMatch|table|top|games|goals|close|add|remove|err|left|started|gk|df|mf|fw
+const TILLAR = {
+uz:["O'zbekcha","Barcha o'yinlar|Jonli|Sevimlilar|Kun o'yini|Yuklanmoqda...|Hozir jonli o'yin yo'q|Bu kuni o'yin topilmadi|Jadval|To'purarlar|o'yin|gol|Yopish|Sevimlilarga qo'shish|Sevimlidan olish|Ma'lumot olinmadi|{h} soat {m} daqiqa {s} soniya qoldi|O'yin vaqti boshlandi|Darvozabon|Himoyachi|Yarim himoyachi|Hujumchi"],
+en:["English","All matches|Live|Favourites|Match of the day|Loading...|No live matches now|No matches on this day|Table|Top scorers|played|goals|Close|Add to favourites|Remove from favourites|Could not load data|{h} h {m} min {s} s left|Kick-off time reached|Goalkeeper|Defender|Midfielder|Forward"],
+ru:["Русский","Все матчи|Прямой эфир|Избранное|Матч дня|Загрузка...|Сейчас нет live-матчей|В этот день матчей нет|Таблица|Бомбардиры|игр|гол.|Закрыть|В избранное|Убрать из избранного|Не удалось загрузить|Осталось {h} ч {m} мин {s} с|Время матча наступило|Вратарь|Защитник|Полузащитник|Нападающий"],
+es:["Español","Todos los partidos|En vivo|Favoritos|Partido del día|Cargando...|No hay partidos en vivo|No hay partidos este día|Clasificación|Goleadores|jugados|goles|Cerrar|Añadir a favoritos|Quitar de favoritos|No se pudo cargar|Faltan {h} h {m} min {s} s|Hora del partido|Portero|Defensa|Centrocampista|Delantero"],
+fr:["Français","Tous les matchs|En direct|Favoris|Match du jour|Chargement...|Aucun match en direct|Aucun match ce jour|Classement|Buteurs|joués|buts|Fermer|Ajouter aux favoris|Retirer des favoris|Échec du chargement|Dans {h} h {m} min {s} s|C'est l'heure du match|Gardien|Défenseur|Milieu|Attaquant"],
+de:["Deutsch","Alle Spiele|Live|Favoriten|Spiel des Tages|Laden...|Keine Live-Spiele|Keine Spiele an diesem Tag|Tabelle|Torschützen|Spiele|Tore|Schließen|Zu Favoriten|Aus Favoriten entfernen|Daten nicht geladen|Noch {h} Std {m} Min {s} Sek|Anstoßzeit erreicht|Torwart|Abwehr|Mittelfeld|Sturm"],
+it:["Italiano","Tutte le partite|In diretta|Preferiti|Partita del giorno|Caricamento...|Nessuna partita in diretta|Nessuna partita in questo giorno|Classifica|Marcatori|giocate|gol|Chiudi|Aggiungi ai preferiti|Rimuovi dai preferiti|Caricamento fallito|Mancano {h} h {m} min {s} s|È l'ora della partita|Portiere|Difensore|Centrocampista|Attaccante"],
+pt:["Português","Todos os jogos|Ao vivo|Favoritos|Jogo do dia|Carregando...|Nenhum jogo ao vivo|Nenhum jogo neste dia|Classificação|Artilheiros|jogos|gols|Fechar|Adicionar aos favoritos|Remover dos favoritos|Falha ao carregar|Faltam {h} h {m} min {s} s|Hora do jogo|Goleiro|Defensor|Meio-campista|Atacante"],
+tr:["Türkçe","Tüm maçlar|Canlı|Favoriler|Günün maçı|Yükleniyor...|Şu an canlı maç yok|Bu gün maç yok|Puan durumu|Gol krallığı|maç|gol|Kapat|Favorilere ekle|Favorilerden çıkar|Veri alınamadı|{h} sa {m} dk {s} sn kaldı|Maç saati geldi|Kaleci|Defans|Orta saha|Forvet"],
+az:["Azərbaycanca","Bütün oyunlar|Canlı|Sevimlilər|Günün oyunu|Yüklənir...|Hazırda canlı oyun yoxdur|Bu gün oyun yoxdur|Turnir cədvəli|Bombardirlər|oyun|qol|Bağla|Sevimlilərə əlavə et|Sevimlilərdən çıxar|Məlumat alınmadı|{h} saat {m} dəq {s} san qaldı|Oyun vaxtı çatdı|Qapıçı|Müdafiəçi|Yarımmüdafiəçi|Hücumçu"],
+kk:["Қазақша","Барлық ойындар|Тікелей|Таңдаулылар|Күн ойыны|Жүктелуде...|Қазір тікелей ойын жоқ|Бұл күні ойын жоқ|Кесте|Бомбардирлер|ойын|гол|Жабу|Таңдаулыға қосу|Таңдаулыдан алу|Дерек алынбады|{h} сағ {m} мин {s} с қалды|Ойын уақыты келді|Қақпашы|Қорғаушы|Жартылай қорғаушы|Шабуылшы"],
+ky:["Кыргызча","Бардык оюндар|Түз эфир|Тандалгандар|Күндүн оюну|Жүктөлүүдө...|Азыр түз эфирде оюн жок|Бул күнү оюн жок|Таблица|Бомбардирлер|оюн|гол|Жабуу|Тандалганга кошуу|Тандалгандан алуу|Маалымат алынган жок|{h} саат {m} мүн {s} сек калды|Оюн убактысы келди|Дарбазачы|Коргоочу|Жарым коргоочу|Чабуулчу"],
+tg:["Тоҷикӣ","Ҳама бозиҳо|Мустақим|Дӯстдошта|Бозии рӯз|Бор шуда истодааст...|Ҳоло бозии мустақим нест|Дар ин рӯз бозӣ нест|Ҷадвал|Голзанон|бозӣ|гол|Пӯшидан|Илова ба дӯстдошта|Хориҷ аз дӯстдошта|Маълумот гирифта нашуд|{h} соат {m} дақ {s} сония монд|Вақти бозӣ расид|Дарвозабон|Ҳимоятгар|Нимҳимоятгар|Ҳуҷумгар"],
+ar:["العربية","كل المباريات|مباشر|المفضلة|مباراة اليوم|جارٍ التحميل...|لا توجد مباريات مباشرة|لا مباريات في هذا اليوم|الترتيب|الهدافون|مباراة|أهداف|إغلاق|أضف إلى المفضلة|إزالة من المفضلة|تعذر تحميل البيانات|متبقي {h} س {m} د {s} ث|حان وقت المباراة|حارس|مدافع|وسط|مهاجم"],
+fa:["فارسی","همه بازی‌ها|زنده|مورد علاقه|بازی روز|در حال بارگذاری...|اکنون بازی زنده‌ای نیست|در این روز بازی نیست|جدول|گلزنان|بازی|گل|بستن|افزودن به علاقه‌مندی‌ها|حذف از علاقه‌مندی‌ها|داده دریافت نشد|{h} ساعت {m} دقیقه {s} ثانیه مانده|وقت بازی رسید|دروازه‌بان|مدافع|هافبک|مهاجم"],
+hi:["हिन्दी","सभी मैच|लाइव|पसंदीदा|आज का मैच|लोड हो रहा है...|अभी कोई लाइव मैच नहीं|इस दिन कोई मैच नहीं|अंक तालिका|शीर्ष स्कोरर|मैच|गोल|बंद करें|पसंदीदा में जोड़ें|पसंदीदा से हटाएँ|डेटा लोड नहीं हुआ|{h} घं {m} मि {s} से बाकी|मैच का समय हो गया|गोलकीपर|डिफ़ेंडर|मिडफ़ील्डर|फ़ॉरवर्ड"],
+zh:["中文","全部比赛|直播|收藏|今日焦点战|加载中...|目前没有直播比赛|当天没有比赛|积分榜|射手榜|场|球|关闭|加入收藏|取消收藏|数据加载失败|还剩 {h} 小时 {m} 分 {s} 秒|开赛时间已到|门将|后卫|中场|前锋"],
+ja:["日本語","全試合|ライブ|お気に入り|今日の注目試合|読み込み中...|ライブ中の試合はありません|この日の試合はありません|順位表|得点ランキング|試合|得点|閉じる|お気に入りに追加|お気に入りから削除|読み込めませんでした|あと{h}時間{m}分{s}秒|試合開始時刻です|GK|DF|MF|FW"],
+ko:["한국어","전체 경기|라이브|즐겨찾기|오늘의 경기|불러오는 중...|진행 중인 경기가 없습니다|이날 경기가 없습니다|순위표|득점 순위|경기|골|닫기|즐겨찾기 추가|즐겨찾기 해제|데이터를 불러오지 못했습니다|{h}시간 {m}분 {s}초 남음|경기 시간이 되었습니다|골키퍼|수비수|미드필더|공격수"],
+id:["Bahasa Indonesia","Semua laga|Langsung|Favorit|Laga hari ini|Memuat...|Tidak ada laga langsung|Tidak ada laga di hari ini|Klasemen|Pencetak gol|main|gol|Tutup|Tambah ke favorit|Hapus dari favorit|Data gagal dimuat|{h} jam {m} mnt {s} dtk lagi|Waktu kick-off tiba|Kiper|Bek|Gelandang|Penyerang"],
+};
+let til = "uz";
+try { til = localStorage.getItem("til") || "uz"; } catch {}
+if (!TILLAR[til]) til = "uz";
+const KALIT = "all|live|fav|mod|load|noLive|noMatch|table|top|games|goals|close|add|remove|err|left|started|gk|df|mf|fw".split("|");
+const T = Object.fromEntries(TILLAR[til][1].split("|").map((m, i) => [KALIT[i], m]));
+document.documentElement.lang = til;
+document.documentElement.dir = ["ar", "fa"].includes(til) ? "rtl" : "ltr";
+
+function pozitsiya(p) {
+  if (!p) return "";
+  if (til === "uz") return POZITSIYA[p] || p;
+  if (p === "Goalkeeper") return T.gk;
+  if (/Back|Defence/.test(p)) return T.df;
+  if (/Midfield/.test(p)) return T.mf;
+  return T.fw;
+}
+
+$("hammasi").textContent = T.all;
+$("jonliTugma").textContent = "🔴 " + T.live;
+for (const [kod, [nom]] of Object.entries(TILLAR)) $("til").add(new Option(nom, kod, false, kod === til));
+$("til").onchange = () => {
+  try { localStorage.setItem("til", $("til").value); } catch {}
+  location.reload();
+};
+
 async function ol(manzil) {
   const javob = await fetch(manzil);
   const data = await javob.json();
@@ -122,9 +172,9 @@ function jamoa(nom, id, logo, klass = "") {
 
 async function tarkib(id) {
   const oyna = $("oyna");
-  const yop = el("button", "", "Yopish");
+  const yop = el("button", "", T.close);
   yop.onclick = () => oyna.close();
-  oyna.replaceChildren(el("h2", "", "Yuklanmoqda..."), yop);
+  oyna.replaceChildren(el("h2", "", T.load), yop);
   oyna.showModal();
   try {
     const data = await ol(`/api/jamoa/${id}/`);
@@ -132,10 +182,10 @@ async function tarkib(id) {
       ...data.futbolchilar.map(f => el("div", "qator",
         surat(f.name),
         el("span", "keng", f.name),
-        el("span", "kul", POZITSIYA[f.position] || f.position || ""),
+        el("span", "kul", pozitsiya(f.position)),
         el("span", "kul", f.nationality || ""))));
   } catch (x) {
-    oyna.replaceChildren(el("h2", "", x.message), yop);
+    oyna.replaceChildren(el("h2", "", T.err), yop);
   }
 }
 
@@ -159,7 +209,7 @@ function surat(ism) {
 
 function sevimliTugma(id) {
   const t = el("button", "");
-  const chiz = () => t.textContent = sevimlilar.includes(id) ? "★ Sevimlidan olish" : "☆ Sevimlilarga qo'shish";
+  const chiz = () => t.textContent = sevimlilar.includes(id) ? "★ " + T.remove : "☆ " + T.add;
   t.onclick = () => {
     sevimlilar = sevimlilar.includes(id) ? sevimlilar.filter(x => x !== id) : [...sevimlilar, id];
     try { localStorage.setItem("sevimli", JSON.stringify(sevimlilar)); } catch {}
@@ -184,7 +234,7 @@ async function oyinlar(jim = false) {
   const rejim = jonliRejim;
   const kun = rejim ? new Date().toISOString().slice(0, 10) : $("sana").value;
   const royxat = $("royxat");
-  if (!jim) royxat.replaceChildren("Yuklanmoqda...");
+  if (!jim) royxat.replaceChildren(T.load);
   try {
     const data = await ol("/api/oyinlar/?sana=" + kun);
     if (rejim !== jonliRejim || (!rejim && kun !== $("sana").value)) return;
@@ -193,13 +243,13 @@ async function oyinlar(jim = false) {
     const guruh = {};
     for (const o of list) {
       const sevimli = sevimlilar.includes(o.uy_id) || sevimlilar.includes(o.mehmon_id);
-      (guruh[sevimli ? "⭐ Sevimlilar" : o.liga] ||= []).push(o);
+      (guruh[sevimli ? "⭐ " + T.fav : o.liga] ||= []).push(o);
     }
     const tartib = Object.entries(guruh).sort((a, b) => b[0].startsWith("⭐") - a[0].startsWith("⭐"));
-    royxat.replaceChildren(...tartib.map(([nom, q]) => el("section", "", el("h2", "", LIGA_NOMI[nom] || nom), ...q.map(qator))));
-    if (!list.length) royxat.replaceChildren(el("section", "", el("h2", "", rejim ? "Hozir jonli o'yin yo'q" : "Bu kuni o'yin topilmadi")));
+    royxat.replaceChildren(...tartib.map(([nom, q]) => el("section", "", el("h2", "", (til === "uz" && LIGA_NOMI[nom]) || nom), ...q.map(qator))));
+    if (!list.length) royxat.replaceChildren(el("section", "", el("h2", "", rejim ? T.noLive : T.noMatch)));
   } catch (x) {
-    if (!jim) royxat.replaceChildren("Xatolik: " + x.message);
+    if (!jim) royxat.replaceChildren(T.err);
   }
 }
 
@@ -210,7 +260,7 @@ function kunOyini(list) {
   if (!tanlanganOyin) return $("kunOyini").replaceChildren();
   const q = qator(tanlanganOyin);
   q.firstChild.classList.remove("ong");
-  $("kunOyini").replaceChildren(el("div", "", "Kun o'yini"), q, el("div", "taymer"));
+  $("kunOyini").replaceChildren(el("div", "", T.mod), q, el("div", "taymer"));
   taymer();
 }
 
@@ -219,7 +269,7 @@ function taymer() {
   if (!joy || !tanlanganOyin) return;
   const son = Math.floor((new Date(tanlanganOyin.vaqt) - Date.now()) / 1000);
   const soat = Math.floor(son / 3600), daq = Math.floor(son / 60) % 60;
-  joy.textContent = son > 0 ? `⏱ ${soat} soat ${daq} daqiqa ${son % 60} soniya qoldi` : "O'yin vaqti boshlandi";
+  joy.textContent = son > 0 ? "⏱ " + T.left.replace("{h}", soat).replace("{m}", daq).replace("{s}", son % 60) : T.started;
 }
 setInterval(taymer, 1000);
 
@@ -239,7 +289,7 @@ async function liga(kod) {
   document.body.dataset.liga = kod;
   $("fonLogo").classList.remove("bor");
   for (const t of $("ligalar").children) t.classList.toggle("tanlangan", t.value === kod);
-  $("jadval").replaceChildren(el("h2", "", "Yuklanmoqda..."));
+  $("jadval").replaceChildren(el("h2", "", T.load));
   $("purarlar").replaceChildren();
   try {
     const [j, p] = await Promise.all([ol("/api/jadval/?liga=" + kod), ol("/api/toppurarlar/?liga=" + kod)]);
@@ -248,21 +298,21 @@ async function liga(kod) {
       $("fonLogo").firstElementChild.src = j.logo;
       $("fonLogo").classList.add("bor");
     }
-    $("jadval").replaceChildren(el("h2", "", "Jadval"), ...j.jadval.map(q => el("div", "qator",
+    $("jadval").replaceChildren(el("h2", "", T.table), ...j.jadval.map(q => el("div", "qator",
       el("span", "kul", q.position),
       jamoa(q.team.name, q.team.id, q.team.crest),
-      el("span", "kul", q.playedGames + " o'yin"),
+      el("span", "kul", q.playedGames + " " + T.games),
       el("b", "", q.points))));
-    $("purarlar").replaceChildren(el("h2", "", "To'purarlar"), ...p.toppurarlar.map(t => el("div", "qator",
+    $("purarlar").replaceChildren(el("h2", "", T.top), ...p.toppurarlar.map(t => el("div", "qator",
       el("span", "keng", t.ism),
       el("span", "kul keng", t.jamoa),
-      el("b", "", t.gol + " gol"))));
+      el("b", "", t.gol + " " + T.goals))));
   } catch (x) {
-    if (kod === joriy) $("jadval").replaceChildren(el("h2", "", x.message));
+    if (kod === joriy) $("jadval").replaceChildren(el("h2", "", T.err));
   }
 }
 
-for (const [kod, nom] of [["CL","Chempionlar ligasi"],["PL","Angliya"],["PD","Ispaniya"],["SA","Italiya"],["BL1","Germaniya"],["FL1","Fransiya"]]) {
+for (const [kod, nom] of [["CL","Champions League"],["PL","Premier League"],["PD","La Liga"],["SA","Serie A"],["BL1","Bundesliga"],["FL1","Ligue 1"]]) {
   const t = el("button", "", nom);
   t.value = kod;
   t.onclick = () => liga(kod);
